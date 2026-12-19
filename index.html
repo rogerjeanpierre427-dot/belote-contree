@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#061e16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Belote" />
+  <title>Belote Contrée — Salon Français</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Écran d'accueil -->
+  <section id="homeScreen" class="home-screen">
+    <div class="home-shell">
+      <div class="hero-card">
+        <img src="assets/club_hero_banner.jpg" alt="Table de salon français de Belote Contrée" />
+        <div class="hero-overlay">
+          <span class="hero-tag">SALON DE PARIS • 32 CARTES</span>
+          <h1 class="hero-title">Belote Contrée</h1>
+          <p class="hero-subtitle">Salon Français • Enchères &amp; Stratégie</p>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button id="resumeMatchBtn" class="btn btn-gold hidden" type="button">
+          ↺ Reprendre la Partie (<span id="resumeScoreText">0 – 0</span>)
+        </button>
+        <button id="startNewGameBtn" class="btn btn-gold" type="button">
+          ▶ Nouvelle Partie
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <h2 class="panel-title">Paramètres de la table</h2>
+
+        <div>
+          <div class="setting-label">Score cible</div>
+          <div class="score-options" id="targetScoreGroup">
+            <button type="button" class="score-chip" data-score="1000">1000 pts</button>
+            <button type="button" class="score-chip" data-score="1500">1500 pts</button>
+            <button type="button" class="score-chip" data-score="2000">2000 pts</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Tout Atout &amp; Sans Atout</div>
+            <div class="setting-desc">Autoriser les contrats TA et SA aux enchères</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleTaSa" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Cadence rapide</div>
+            <div class="setting-desc">Enchaîner plus rapidement les tours des bots</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleFastMode" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="coach-highlight">
+        <span class="coach-star">✦</span>
+        <span>Conseiller tactique intégré à la table : analyse de vos enchères, contres et coups décisifs selon les règles officielles FFB.</span>
+      </div>
+
+      <button id="openRulesBtn" class="btn btn-outline" type="button">
+        📖 Règles de la Contrée
+      </button>
+    </div>
+  </section>
+
+  <!-- Tapis de jeu -->
+  <section id="tableScreen" class="table-screen hidden">
+    <div class="table-frame">
+      <!-- Top HUD -->
+      <header class="top-hud">
+        <button id="backHomeBtn" class="icon-btn" type="button" title="Accueil">←</button>
+
+        <div class="score-pill">
+          <div class="team-score">
+            <span class="team-name">NOUS</span>
+            <span class="team-pts" id="usMatchScore">0</span>
+          </div>
+          <div class="contract-badge" id="hudContractBadge">Donne #1</div>
+          <div class="team-score right">
+            <span class="team-name them">EUX</span>
+            <span class="team-pts" id="themMatchScore">0</span>
+          </div>
+        </div>
+
+        <button id="lastTrickBtn" class="icon-btn" type="button" title="Dernier pli">↺</button>
+        <button id="tableAiCoachBtn" class="icon-btn icon-btn-gold" type="button" title="Conseiller Stratégique">✦</button>
+      </header>
+
+      <!-- Main Felt Arena -->
+      <main class="felt-arena">
+        <div class="seat-badge seat-nord" id="seatNord"></div>
+        <div class="seat-badge seat-ouest" id="seatOuest"></div>
+        <div class="center-felt" id="centerFelt"></div>
+        <div class="seat-badge seat-est" id="seatEst"></div>
+        <div id="bannerToast" class="banner-toast hidden"></div>
+      </main>
+
+      <!-- Bottom Area: Status + Hand + Bidding -->
+      <footer class="bottom-zone">
+        <div class="status-strip">
+          <div id="statusHintChip" class="status-chip">À vous d'enchérir</div>
+          <div id="roundProgressChip" class="round-chip hidden">Plis 0-0 • Pts 0-0</div>
+        </div>
+
+        <div id="playerHandFan" class="hand-fan"></div>
+
+        <div id="biddingPanel" class="bidding-panel hidden">
+          <div class="bidding-head">
+            <span id="biddingPanelTitle" class="bidding-title">⚖ Enchères — À vous de parler</span>
+            <button id="biddingAiCoachBtn" class="bid-mini-ai" type="button">✦ Conseil IA</button>
+          </div>
+          <div id="bidValuesRow" class="bid-values"></div>
+          <div id="bidSuitsRow" class="bid-suits"></div>
+          <div id="bidActionsRow" class="bid-actions"></div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Dialog Règles -->
+  <dialog id="rulesDialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Règles de la Belote Contrée</h3>
+      <button id="closeRulesTopBtn" class="icon-btn" type="button">✕</button>
+    </div>
+    <div class="rule-box">
+      <h4>1. Enchères, Contre &amp; Surcontre</h4>
+      <p>Chaque joueur reçoit 8 cartes (32 cartes au total). Les enchères commencent à 80 et montent de 10 en 10 jusqu'à 160, ou Capot (250). Vous choisissez la couleur d'atout (♠ ♥ ♣ ♦), Tout Atout (TA) ou Sans Atout (SA). Un adversaire peut Contrer (×2), auquel cas l'équipe preneuse peut Surcontrer (×4).</p>
+    </div>
+    <div class="rule-box">
+      <h4>2. Valeur des cartes (162 pts)</h4>
+      <p>À l'Atout : Valet (20), 9 (14), As (11), 10 (10), Roi (4), Dame (3), 8 et 7 (0).<br />Hors Atout : As (11), 10 (10), Roi (4), Dame (3), Valet (2), 9, 8 et 7 (0).<br />Le gagnant du dernier pli remporte le Dix de der (+10 pts).</p>
+    </div>
+    <div class="rule-box">
+      <h4>3. Règles de jeu</h4>
+      <p>Il faut fournir à la couleur demandée. À l'atout (ou en TA), on doit monter si possible. Si vous n'avez pas la couleur demandée et que votre partenaire n'est pas maître, vous devez couper (et surcouper si possible, sans obligation de sous-couper).</p>
+    </div>
+    <div class="rule-box">
+      <h4>4. Belote-Rebelote &amp; Score</h4>
+      <p>Roi + Dame d'atout dans la même main rapportent +20 points imprenables (annoncés automatiquement). Si le contrat est réussi, l'équipe preneuse marque son contrat + ses points (ou tout ×2/×4 si contré). En cas de chute, la défense marque 162 + contrat (×2 ou ×4 si contré).</p>
+    </div>
+    <button id="closeRulesBtn" class="btn btn-gold" style="width: 100%;" type="button">Fermer</button>
+  </dialog>
+
+  <!-- Dialog Dernier pli -->
+  <dialog id="lastTrickDialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Dernier pli</h3>
+      <button id="closeLastTrickTopBtn" class="icon-btn" type="button">✕</button>
+    </div>
+    <p id="lastTrickMeta" class="modal-sub">Aucun pli joué pour le moment.</p>
+    <div id="lastTrickCards" class="last-trick-row"></div>
+    <button id="closeLastTrickBtn" class="btn btn-gold" style="width: 100%;" type="button">Fermer</button>
+  </dialog>
+
+  <!-- Dialog Bilan de donne / fin de partie -->
+  <dialog id="summaryDialog">
+    <div class="modal-kicker" id="summaryKicker">DONNE #1</div>
+    <h3 class="modal-title" id="summaryHeadline" style="margin-bottom: 12px;">Contrat Réussi !</h3>
+    <div class="summary-contract">
+      <span id="summaryContractBidder" style="color: var(--text-muted);">Contrat</span>
+      <strong id="summaryContractDesc" style="color: var(--brass-bright);">100 ♥</strong>
+    </div>
+    <div id="summaryScoreTable" class="score-table"></div>
+    <button id="summaryAiBtn" class="btn btn-outline" style="width: 100%; margin-bottom: 10px;" type="button">
+      ✦ Analyser la donne avec le Conseiller
+    </button>
+    <div class="modal-actions">
+      <button id="summaryHomeBtn" class="btn btn-outline hidden" type="button">Accueil</button>
+      <button id="summaryContinueBtn" class="btn btn-gold" type="button">Donne suivante</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog Conseiller Stratégique -->
+  <dialog id="aiCoachDialog">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">✦ Conseiller Stratégique</h3>
+        <div class="modal-sub" style="margin: 2px 0 0;">Analyse tactique locale • Belote Contrée FFB</div>
+      </div>
+      <button id="closeAiCoachTopBtn" class="icon-btn" type="button">✕</button>
+    </div>
+    <div id="aiCoachContent" class="coach-body"></div>
+    <div class="modal-actions">
+      <button id="refreshAiCoachBtn" class="btn btn-outline" type="button">Actualiser</button>
+      <button id="closeAiCoachBtn" class="btn btn-gold" type="button">Fermer</button>
+    </div>
+  </dialog>
+
+  <script src="belote.js"></script>
+</body>
+</html>
